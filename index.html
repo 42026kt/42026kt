@@ -121,7 +121,9 @@
   <div id="modalOverlay" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3">
     <div id="modalContent" class="w-full max-w-md max-h-[88dvh] flex flex-col"></div>
   </div>
-
+  
+  <input type="file" accept="image/*" id="globalMapFileInput" style="position:fixed;top:-9999px;left:-9999px;opacity:0;" />
+  
   <script>
     // ==================== BILINGUAL DICTIONARY (EN / 繁中) ====================
     const I18N = {
@@ -816,9 +818,6 @@
         render();
         setTimeout(() => rollBothTrays(), 60);
       }
-    }
-      saveState();
-      render();
     }
 
     function openModal(html, rotate180 = false) {
@@ -3548,6 +3547,5 @@
 
     render();
   </script>
-  <input type="file" accept="image/*" id="globalMapFileInput" style="position:fixed;top:-9999px;left:-9999px;opacity:0;" />
 </body>
 </html>
