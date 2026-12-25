@@ -1619,47 +1619,58 @@
       return 1 + Math.floor(cryptoRand() * 6);
     }
 
-    function createDie(w, h, idx, total, isReroll = false, existing = null) {
+    function createDie(w, h, idx, total, isReroll = false, existing = null, throwOrigin = null) {
       const size = Math.max(22, Math.min(33, Math.min(w, h) * 0.165));
       const pad = size * 0.85;
       const val = randomD6();
+      const randSpin = (min, max) => (cryptoRand() < 0.5 ? -1 : 1) * (min + cryptoRand() * (max - min));
+
       if (isReroll && existing) {
+        const ang = cryptoRand() * Math.PI * 2;
+        const spd = 140 + cryptoRand() * 340;
         return {
           ...existing,
           value: val,
-          z: 36 + cryptoRand() * 18,
-          vz: 210 + cryptoRand() * 75,
-          vx: (cryptoRand() < 0.5 ? -1 : 1) * (160 + cryptoRand() * 170),
-          vy: (cryptoRand() < 0.5 ? -1 : 1) * (135 + cryptoRand() * 145),
+          z: 28 + cryptoRand() * 45,
+          vz: 160 + cryptoRand() * 180,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
           q: qRandom(),
-          wx: (cryptoRand() < 0.5 ? -1 : 1) * (10 + cryptoRand() * 10),
-          wy: (cryptoRand() < 0.5 ? -1 : 1) * (10 + cryptoRand() * 10),
-          wz: (cryptoRand() < 0.5 ? -1 : 1) * (7 + cryptoRand() * 9),
+          wx: randSpin(6, 26),
+          wy: randSpin(6, 26),
+          wz: randSpin(4, 20),
           rerolled: true,
           rolling: true,
           settling: false
         };
       }
-      const cols = Math.min(6, Math.max(1, Math.ceil(Math.sqrt(total * 1.4))));
-      const rows = Math.ceil(total / cols);
-      const c = idx % cols;
-      const r = Math.floor(idx / cols);
-      const cellW = Math.max(1, (w - pad * 2) / Math.max(1, cols));
-      const cellH = Math.max(1, (h - pad * 2) / Math.max(1, rows));
-      const tx = pad + c * cellW + cellW * 0.5 + (Math.random() - 0.5) * 28;
-      const ty = pad + r * cellH + cellH * 0.5 + (Math.random() - 0.5) * 24;
+
+      // Organic hand-toss cluster + full-tray scatter so dice don't form a neat grid
+      const ox = throwOrigin ? throwOrigin.x : (pad + cryptoRand() * Math.max(1, w - pad * 2));
+      const oy = throwOrigin ? throwOrigin.y : (pad + cryptoRand() * Math.max(1, h - pad * 2));
+      const spreadX = Math.max(28, (w - pad * 2) * (0.28 + cryptoRand() * 0.35));
+      const spreadY = Math.max(24, (h - pad * 2) * (0.28 + cryptoRand() * 0.35));
+      const tx = ox + (cryptoRand() - 0.5) * 2 * spreadX;
+      const ty = oy + (cryptoRand() - 0.5) * 2 * spreadY;
+
+      // Blend a shared hand-toss direction with wide individual deflection angles
+      const baseAng = throwOrigin ? throwOrigin.ang : (cryptoRand() * Math.PI * 2);
+      const ang = baseAng + (cryptoRand() - 0.5) * Math.PI * 1.45;
+      // Wide speed curve: some dice roll lazily (110), others rocket across the tray (520)
+      const spd = 110 + Math.pow(cryptoRand(), 0.85) * 410;
+
       return {
         id: idx + '_' + Math.random().toString(36).slice(2, 6),
         x: Math.max(pad, Math.min(w - pad, tx)),
         y: Math.max(pad, Math.min(h - pad, ty)),
-        z: 52 + cryptoRand() * 42,
-        vz: 35 + cryptoRand() * 65,
-        vx: (cryptoRand() < 0.5 ? -1 : 1) * (185 + cryptoRand() * 185),
-        vy: (cryptoRand() < 0.5 ? -1 : 1) * (150 + cryptoRand() * 155),
+        z: 30 + cryptoRand() * 85,
+        vz: -30 + cryptoRand() * 175,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
         q: qRandom(),
-        wx: (cryptoRand() < 0.5 ? -1 : 1) * (9 + cryptoRand() * 10),
-        wy: (cryptoRand() < 0.5 ? -1 : 1) * (9 + cryptoRand() * 10),
-        wz: (cryptoRand() < 0.5 ? -1 : 1) * (6 + cryptoRand() * 8),
+        wx: randSpin(5, 25),
+        wy: randSpin(5, 25),
+        wz: randSpin(3, 18),
         size,
         value: val,
         rerolled: false,
@@ -1678,7 +1689,13 @@
         const w = canvas ? canvas.clientWidth || 320 : 320;
         const h = canvas ? canvas.clientHeight || 200 : 200;
         const cnt = state.diceRollOffMode ? 1 : Math.max(0, Math.min(12, state[k].diceCount || 0));
-        diceState[k] = Array.from({ length: cnt }, (_, i) => createDie(w, h, i, cnt));
+        const pad = 28;
+        const origin = {
+          x: pad + cryptoRand() * Math.max(1, w - pad * 2),
+          y: pad + cryptoRand() * Math.max(1, h - pad * 2),
+          ang: cryptoRand() * Math.PI * 2
+        };
+        diceState[k] = Array.from({ length: cnt }, (_, i) => createDie(w, h, i, cnt, false, null, origin));
       });
       startDiceLoop();
       updateDiceStatsUI();
