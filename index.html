@@ -1853,14 +1853,14 @@
 
           // Cosmetic grime darkening on base color scaled by wearGrade (0-5)
           if (wearGrade > 0) {
-            const dirtT = wearGrade * 0.036;
+            const dirtT = wearGrade * 0.068;
             baseRGB = [
-              Math.round(baseRGB[0] * (1 - dirtT) + 86 * dirtT),
-              Math.round(baseRGB[1] * (1 - dirtT) + 70 * dirtT),
-              Math.round(baseRGB[2] * (1 - dirtT) + 54 * dirtT)
+              Math.round(baseRGB[0] * (1 - dirtT) + 74 * dirtT),
+              Math.round(baseRGB[1] * (1 - dirtT) + 56 * dirtT),
+              Math.round(baseRGB[2] * (1 - dirtT) + 42 * dirtT)
             ];
             if (!isCrit) {
-              edgeColor = `rgba(54,40,30,${Math.min(0.88, 0.62 + wearGrade * 0.05)})`;
+              edgeColor = `rgba(44,28,20,${Math.min(0.95, 0.68 + wearGrade * 0.06)})`;
             }
           }
 
@@ -1893,7 +1893,7 @@
           if (wearGrade > 0) {
             const rngW = seededRand(dieHash(`${d.id || 'die'}_${f.val}`));
             const facePips = PIP_COORDS[f.val] || [];
-            const isNearPip = (u, v, pad = 0.34) =>
+            const isNearPip = (u, v, pad = 0.31) =>
               facePips.some(([pu, pv]) => Math.hypot(u - pu, v - pv) < pad);
 
             ctx.save();
@@ -1905,24 +1905,24 @@
             ctx.closePath();
             ctx.clip();
 
-            // 1. Edge carbon scorch & matte surface scuffs (grades 1-5)
-            const dirtCount = wearGrade * 3 + 2;
+            // 1. Edge carbon scorch & heavy surface mud/soot (grades 1-5)
+            const dirtCount = wearGrade * 4 + 4;
             for (let di = 0; di < dirtCount; di++) {
-              const pu = (rngW() * 2 - 1) * 0.96;
-              const pv = (rngW() * 2 - 1) * 0.96;
-              const nearPip = isNearPip(pu, pv, 0.38);
+              const pu = (rngW() * 2 - 1) * 0.98;
+              const pv = (rngW() * 2 - 1) * 0.98;
+              const nearPip = isNearPip(pu, pv, 0.34);
               const cp = projFacePt(pu, pv);
-              const dr = Math.max(1, half * (0.10 + rngW() * (0.16 + wearGrade * 0.035)));
-              const alphaScale = nearPip ? 0.32 : 1.0;
+              const dr = Math.max(1, half * (0.14 + rngW() * (0.20 + wearGrade * 0.045)));
+              const alphaScale = nearPip ? 0.38 : 1.0;
 
               const grad = ctx.createRadialGradient(cp[0], cp[1], dr * 0.1, cp[0], cp[1], dr);
               if (di % 3 === 0) {
-                grad.addColorStop(0, `rgba(28, 22, 18, ${(0.20 + wearGrade * 0.045) * alphaScale})`);
-                grad.addColorStop(0.6, `rgba(55, 43, 32, ${(0.11 + wearGrade * 0.025) * alphaScale})`);
-                grad.addColorStop(1, 'rgba(55, 43, 32, 0)');
+                grad.addColorStop(0, `rgba(22, 16, 12, ${(0.28 + wearGrade * 0.06) * alphaScale})`);
+                grad.addColorStop(0.6, `rgba(48, 36, 26, ${(0.16 + wearGrade * 0.035) * alphaScale})`);
+                grad.addColorStop(1, 'rgba(48, 36, 26, 0)');
               } else {
-                grad.addColorStop(0, `rgba(74, 58, 40, ${(0.16 + wearGrade * 0.035) * alphaScale})`);
-                grad.addColorStop(1, 'rgba(74, 58, 40, 0)');
+                grad.addColorStop(0, `rgba(68, 50, 34, ${(0.24 + wearGrade * 0.05) * alphaScale})`);
+                grad.addColorStop(1, 'rgba(68, 50, 34, 0)');
               }
               ctx.fillStyle = grad;
               ctx.beginPath();
@@ -1930,39 +1930,39 @@
               ctx.fill();
             }
 
-            // 2. Two-tone hairline acrylic fractures (grades 2-5, routed around pips)
-            if (wearGrade >= 2) {
-              const crackCount = wearGrade;
+            // 2. Two-tone hairline acrylic fractures (starts at grade 1, severe by grade 5)
+            if (wearGrade >= 1) {
+              const crackCount = wearGrade + 1;
               const darkCrack = isCrit
-                ? `rgba(70, 20, 8, ${0.34 + wearGrade * 0.05})`
+                ? `rgba(60, 14, 6, ${0.42 + wearGrade * 0.06})`
                 : isFail
-                  ? `rgba(15, 18, 24, ${0.42 + wearGrade * 0.05})`
-                  : `rgba(58, 44, 32, ${0.32 + wearGrade * 0.05})`;
+                  ? `rgba(10, 12, 18, ${0.50 + wearGrade * 0.06})`
+                  : `rgba(46, 32, 22, ${0.40 + wearGrade * 0.06})`;
               const lightRim = isCrit
-                ? `rgba(255, 225, 200, ${0.26 + wearGrade * 0.04})`
-                : `rgba(255, 250, 240, ${0.35 + wearGrade * 0.04})`;
+                ? `rgba(255, 225, 200, ${0.30 + wearGrade * 0.04})`
+                : `rgba(255, 250, 240, ${0.40 + wearGrade * 0.04})`;
 
               ctx.lineCap = 'round';
               ctx.lineJoin = 'round';
               for (let ki = 0; ki < crackCount; ki++) {
                 const su = rngW() < 0.5 ? -1 : 1;
                 const sv = rngW() < 0.5 ? -1 : 1;
-                let cu = su * (0.78 + rngW() * 0.22);
-                let cv = sv * (0.78 + rngW() * 0.22);
+                let cu = su * (0.74 + rngW() * 0.26);
+                let cv = sv * (0.74 + rngW() * 0.26);
                 const pathPts = [projFacePt(cu, cv)];
 
-                const segs = 3 + Math.floor(wearGrade * 0.6);
+                const segs = 3 + Math.floor(wearGrade * 0.8);
                 for (let si = 0; si < segs; si++) {
-                  const nu = Math.max(-0.98, Math.min(0.98, cu - su * (0.12 + rngW() * 0.16) + (rngW() - 0.5) * 0.16));
-                  const nv = Math.max(-0.98, Math.min(0.98, cv - sv * (0.12 + rngW() * 0.16) + (rngW() - 0.5) * 0.16));
-                  if (isNearPip(nu, nv, 0.30)) break;
+                  const nu = Math.max(-0.98, Math.min(0.98, cu - su * (0.14 + rngW() * 0.18) + (rngW() - 0.5) * 0.18));
+                  const nv = Math.max(-0.98, Math.min(0.98, cv - sv * (0.14 + rngW() * 0.18) + (rngW() - 0.5) * 0.18));
+                  if (isNearPip(nu, nv, 0.27)) break;
                   cu = nu;
                   cv = nv;
                   pathPts.push(projFacePt(cu, cv));
                 }
 
                 if (pathPts.length > 1) {
-                  const lw = Math.max(0.6, (0.55 + wearGrade * 0.12) * (half / 16));
+                  const lw = Math.max(0.7, (0.65 + wearGrade * 0.15) * (half / 16));
                   ctx.strokeStyle = lightRim;
                   ctx.lineWidth = lw;
                   ctx.beginPath();
@@ -1970,7 +1970,7 @@
                   ctx.stroke();
 
                   ctx.strokeStyle = darkCrack;
-                  ctx.lineWidth = lw * 0.9;
+                  ctx.lineWidth = lw * 0.92;
                   ctx.beginPath();
                   pathPts.forEach(([px, py], idx) => idx === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py));
                   ctx.stroke();
@@ -1978,18 +1978,18 @@
               }
             }
 
-            // 3. 3D-beveled corner chips & gouged resin (grades 3-5)
-            if (wearGrade >= 3) {
-              const chipCount = wearGrade - 2;
+            // 3. 3D-beveled corner chips & gouged resin (starts at grade 2, heavy by grade 5)
+            if (wearGrade >= 2) {
+              const chipCount = wearGrade - 1;
               const faceLight = Math.max(0.45, rn[0] * ln[0] + rn[1] * ln[1] + rn[2] * ln[2]);
               for (let ci = 0; ci < chipCount; ci++) {
                 const su = rngW() < 0.5 ? -1 : 1;
                 const sv = rngW() < 0.5 ? -1 : 1;
-                const spanU = 0.24 + rngW() * 0.18;
-                const spanV = 0.24 + rngW() * 0.18;
+                const spanU = 0.26 + rngW() * 0.22;
+                const spanV = 0.26 + rngW() * 0.22;
                 const midU = su * (1.0 - spanU * 0.65);
                 const midV = sv * (1.0 - spanV * 0.65);
-                if (isNearPip(midU, midV, 0.34)) continue;
+                if (isNearPip(midU, midV, 0.30)) continue;
 
                 const cCorner = projFacePt(su * 1.02, sv * 1.02);
                 const cEdgeU = projFacePt(su * (1.0 - spanU), sv * 1.02);
@@ -1998,8 +1998,8 @@
 
                 const chipLit = (su * ln[0] + sv * ln[1]) < 0;
                 ctx.fillStyle = chipLit
-                  ? `rgba(215, 198, 172, ${0.78 * faceLight})`
-                  : `rgba(34, 26, 22, ${0.72 + wearGrade * 0.04})`;
+                  ? `rgba(205, 184, 156, ${0.84 * faceLight})`
+                  : `rgba(28, 20, 16, ${0.78 + wearGrade * 0.04})`;
                 ctx.beginPath();
                 ctx.moveTo(cCorner[0], cCorner[1]);
                 ctx.lineTo(cEdgeU[0], cEdgeU[1]);
@@ -2008,8 +2008,8 @@
                 ctx.closePath();
                 ctx.fill();
 
-                ctx.strokeStyle = 'rgba(255, 245, 230, 0.35)';
-                ctx.lineWidth = 0.8;
+                ctx.strokeStyle = 'rgba(255, 245, 230, 0.38)';
+                ctx.lineWidth = 0.85;
                 ctx.beginPath();
                 ctx.moveTo(cEdgeU[0], cEdgeU[1]);
                 ctx.lineTo(cInner[0], cInner[1]);
@@ -2018,31 +2018,31 @@
               }
             }
 
-            // 4. Arterial blood splatter & dried crimson edge pooling (grades 3-5, pip-safe)
-            if (wearGrade >= 3) {
-              const splatterClusters = wearGrade - 2;
+            // 4. Arterial blood splatter & dried crimson pooling (starts at grade 2, drenched by grade 5)
+            if (wearGrade >= 2) {
+              const splatterClusters = wearGrade;
               for (let bi = 0; bi < splatterClusters; bi++) {
-                const bu = (rngW() * 2 - 1) * 0.88;
-                const bv = (rngW() * 2 - 1) * 0.88;
-                if (isNearPip(bu, bv, 0.36)) continue;
+                const bu = (rngW() * 2 - 1) * 0.90;
+                const bv = (rngW() * 2 - 1) * 0.90;
+                if (isNearPip(bu, bv, 0.31)) continue;
 
                 const bp = projFacePt(bu, bv);
-                const mainR = half * (0.07 + rngW() * 0.08);
-                ctx.fillStyle = `rgba(118, 10, 14, ${0.46 + (wearGrade - 3) * 0.08})`;
+                const mainR = half * (0.09 + rngW() * (0.09 + wearGrade * 0.015));
+                ctx.fillStyle = `rgba(115, 8, 12, ${0.52 + (wearGrade - 2) * 0.11})`;
                 ctx.beginPath();
-                ctx.ellipse(bp[0], bp[1], mainR, mainR * (0.62 + rngW() * 0.45), rngW() * Math.PI, 0, Math.PI * 2);
+                ctx.ellipse(bp[0], bp[1], mainR, mainR * (0.60 + rngW() * 0.48), rngW() * Math.PI, 0, Math.PI * 2);
                 ctx.fill();
 
-                const satCount = 3 + (wearGrade - 3) * 2;
+                const satCount = 4 + (wearGrade - 2) * 3;
                 for (let si = 0; si < satCount; si++) {
                   const ang = rngW() * Math.PI * 2;
-                  const dist = 0.12 + rngW() * 0.22;
+                  const dist = 0.11 + rngW() * 0.26;
                   const su = bu + Math.cos(ang) * dist;
                   const sv = bv + Math.sin(ang) * dist;
-                  if (Math.abs(su) > 0.96 || Math.abs(sv) > 0.96 || isNearPip(su, sv, 0.32)) continue;
+                  if (Math.abs(su) > 0.97 || Math.abs(sv) > 0.97 || isNearPip(su, sv, 0.28)) continue;
                   const sp = projFacePt(su, sv);
-                  const sr = half * (0.018 + rngW() * 0.025);
-                  ctx.fillStyle = `rgba(145, 16, 20, ${0.40 + (wearGrade - 3) * 0.08})`;
+                  const sr = half * (0.022 + rngW() * 0.032);
+                  ctx.fillStyle = `rgba(142, 12, 16, ${0.46 + (wearGrade - 2) * 0.10})`;
                   ctx.beginPath();
                   ctx.arc(sp[0], sp[1], sr, 0, Math.PI * 2);
                   ctx.fill();
@@ -2052,6 +2052,7 @@
 
             ctx.restore();
           }
+
 
           // Real perspective-projected pips sitting directly on the 3D cube face
           const pips = PIP_COORDS[f.val] || [];
